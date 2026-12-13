@@ -149,3 +149,8 @@
 "rules.online.body" = "Online matches use the current rules and finish after one round. UNUS is called automatically when you have one card left. Closing the table keeps the match in Game Center.";
 "rules.house.title" = "House rules";
 "rules.house.body" = "With Classic rules, +2 and +4 penalties stack, drawing continues until a playable card appears, and the round continues until one player remains. Choose your rules in Settings before starting a new game.";
+"rules.challenge.title" = "Challenging a Wild Draw Four";
+"rules.challenge.body" = "With Current Rules, a Wild Draw Four may only be played when you hold no card of the active color, and the next player may challenge it. If the play was illegal, whoever played it draws the four cards instead. If it was legal, the challenger draws six and loses the turn. Bots sometimes bluff, so challenging can pay off.";
+"menu.newGame.confirmTitle" = "Start a new game? The saved game will be lost.";
+"menu.newGame.confirm" = "Start New Game";
+"about.version" = "Version %@ (%@)";

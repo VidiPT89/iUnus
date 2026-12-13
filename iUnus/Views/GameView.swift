@@ -83,7 +83,8 @@ struct GameView: View {
                     WildDraw4ChallengeSheet(
                         offenderName: viewModel.players.indices.contains(pending.playerIndex) ? viewModel.players[pending.playerIndex].name : "",
                         onChallenge: { viewModel.resolveWildDraw4Challenge(challenge: true) },
-                        onAccept: { viewModel.resolveWildDraw4Challenge(challenge: false) }
+                        onAccept: { viewModel.resolveWildDraw4Challenge(challenge: false) },
+                        onCatchUno: offenderMissedUno(pending) ? { viewModel.catchFailureToCallUno() } : nil
                     )
                     .presentationDetents([.medium, .large])
                     .interactiveDismissDisabled(true)
@@ -279,6 +280,12 @@ struct GameView: View {
     }
 
     private var isHumanTurn: Bool { viewModel.isLocalTurn }
+
+    private func offenderMissedUno(_ challenge: PendingWildDraw4Challenge) -> Bool {
+        guard viewModel.players.indices.contains(challenge.playerIndex) else { return false }
+        let offender = viewModel.players[challenge.playerIndex]
+        return viewModel.pendingUnoCatch?.playerID == offender.id && offender.hand.count == 1 && !offender.hasCalledUno
+    }
 
     private var canCallUno: Bool {
         guard !viewModel.isOnlineUpdatePending, viewModel.mode == .local || isHumanTurn, let human = viewModel.localViewPlayer else { return false }

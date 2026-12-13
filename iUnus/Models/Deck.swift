@@ -58,13 +58,12 @@ struct Deck: Codable {
     mutating func reshuffleFromDiscard() {
         guard discardPile.count > 1 else { return }
         let top = discardPile.removeLast()
-        var rest = discardPile
-        rest = rest.map { card -> Card in
-            var c = card
-            if c.value.isWild { c.chosenColor = nil }
-            return c
-        }
-        drawPile = rest.shuffled()
+        // Wilds go back face-down without the color they were played as.
+        drawPile = discardPile.map { card in
+            var reset = card
+            reset.chosenColor = nil
+            return reset
+        }.shuffled()
         discardPile = [top]
     }
 }

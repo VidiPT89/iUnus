@@ -83,7 +83,7 @@ struct GameEndView: View {
             }
         }
         .task {
-            guard !reduceMotion else { return }
+            guard !reduceMotion, localWon else { return }
             showConfetti = true
             try? await Task.sleep(nanoseconds: 4_000_000_000)
             showConfetti = false

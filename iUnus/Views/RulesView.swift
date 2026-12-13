@@ -14,6 +14,7 @@ struct RulesView: View {
     private let sections: [RuleSection] = [
         RuleSection(id: "turnOrder", icon: "arrow.triangle.turn.up.right.circle.fill", titleKey: "rules.turnOrder.title", bodyKey: "rules.turnOrder.body"),
         RuleSection(id: "specialCards", icon: "sparkles.rectangle.stack.fill", titleKey: "rules.specialCards.title", bodyKey: "rules.specialCards.body"),
+        RuleSection(id: "challenge", icon: "hand.raised.fill", titleKey: "rules.challenge.title", bodyKey: "rules.challenge.body"),
         RuleSection(id: "unoCall", icon: "exclamationmark.bubble.fill", titleKey: "rules.unoCall.title", bodyKey: "rules.unoCall.body"),
         RuleSection(id: "scoring", icon: "trophy.fill", titleKey: "rules.scoring.title", bodyKey: "rules.scoring.body"),
         RuleSection(id: "house", icon: "house.fill", titleKey: "rules.house.title", bodyKey: "rules.house.body"),

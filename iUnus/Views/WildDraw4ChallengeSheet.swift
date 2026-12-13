@@ -5,6 +5,9 @@ struct WildDraw4ChallengeSheet: View {
     let offenderName: String
     let onChallenge: () -> Void
     let onAccept: () -> Void
+    /// Set when the player who played the card is down to one card without calling UNUS:
+    /// answering the challenge ends this turn, so it's the last moment to catch them.
+    var onCatchUno: (() -> Void)? = nil
 
     var body: some View {
         VStack(spacing: 20) {
@@ -19,6 +22,17 @@ struct WildDraw4ChallengeSheet: View {
                 .padding(.horizontal, 24)
 
             VStack(spacing: 12) {
+                if let onCatchUno {
+                    Button(action: onCatchUno) {
+                        Text(L.t("game.catchUno"))
+                            .font(.headline.weight(.bold))
+                            .foregroundColor(.white)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
+                            .background(Capsule().fill(Color.red))
+                    }
+                }
+
                 Button(action: onChallenge) {
                     Text(L.t("wildDraw4.challenge"))
                         .font(.headline.weight(.bold))

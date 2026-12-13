@@ -43,17 +43,14 @@ struct SplashView: View {
                             .scaleEffect(glowScale)
                             .opacity(glowOpacity)
 
-                        Circle()
-                            .fill(
-                                LinearGradient(colors: [.brandPrimary, .brandSecondary], startPoint: .topLeading, endPoint: .bottomTrailing)
-                            )
-                            .frame(width: 100, height: 100)
-                            .overlay(
-                                Text("iU")
-                                    .font(.system(size: 42, weight: .heavy, design: .rounded))
-                                    .foregroundColor(.white)
-                            )
+                        // Same artwork as the app icon, so launch → splash → menu reads as one brand.
+                        Image("AppLogo")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 112, height: 112)
+                            .clipShape(RoundedRectangle(cornerRadius: 25, style: .continuous))
                             .shadow(color: Color.brandPrimary.opacity(0.5), radius: 18, y: 8)
+                            .accessibilityHidden(true)
                     }
                     .scaleEffect(markScale)
                     .opacity(markOpacity)

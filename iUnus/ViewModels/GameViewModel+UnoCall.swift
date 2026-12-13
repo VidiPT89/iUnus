@@ -28,7 +28,7 @@ extension GameViewModel {
         guard players[idx].hand.count == 1, !players[idx].hasCalledUno else { pendingUnoCatch = nil; return }
         forceDraw(count: 2, onPlayerIndex: idx)
         pendingUnoCatch = nil
-        hapticError()
+        if idx == localViewPlayerIndex { hapticError() } else { hapticSuccess() }
         showToast(L.t("game.unoPenalty"))
         syncProgress()
     }

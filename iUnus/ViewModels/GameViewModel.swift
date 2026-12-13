@@ -6,8 +6,7 @@ import Combine
 /// conclusion in `GameViewModel+RoundEnd.swift`, haptics/sound/toast feedback in
 /// `GameViewModel+Feedback.swift`, the UNO call/catch window in `GameViewModel+UnoCall.swift`,
 /// and Wild Draw Four challenge resolution in `GameViewModel+WildDrawFourChallenge.swift`.
-/// Members those extensions touch are `internal`
-/// rather than `private` — Swift has no cross-file "type-private" level, so this is the usual
+/// Members those extensions touch are `internal` rather than `private` — Swift has no cross-file "type-private" level, so this is the usual
 /// cost of splitting one type's implementation across files while keeping it out of other modules.
 @MainActor
 final class GameViewModel: ObservableObject {
@@ -45,6 +44,8 @@ final class GameViewModel: ObservableObject {
     var topCard: Card? { deck.topCard }
     var currentPlayer: Player? { players.indices.contains(currentPlayerIndex) ? players[currentPlayerIndex] : nil }
     var humanPlayer: Player? { players.first(where: { !$0.isAI }) }
+    /// Seat of this device's player: haptics only fire for its own actions, not for every bot move.
+    var localViewPlayerIndex: Int? { players.firstIndex(where: { $0.id == localViewPlayer?.id }) }
 
     /// In local games this is simply the one human seat; in an online match it's whichever
     /// seat belongs to this device, since every participant is a real, non-AI player there.
@@ -174,6 +175,12 @@ final class GameViewModel: ObservableObject {
 
     func saveProgressIfActive() {
         guard mode == .local, phase != .menu, !players.isEmpty else { return }
+        // A finished game has nothing left to resume: keeping it would offer "Continue" on the
+        // menu only to land back on the final screen.
+        guard phase != .gameEnd else {
+            clearSavedGame()
+            return
+        }
         let save = SavedGame(
             players: players,
             deck: deck,
@@ -321,7 +328,6 @@ final class GameViewModel: ObservableObject {
     // MARK: - Playing cards
 
     func humanPlay(_ card: Card) {
-        guard isLocalTurn, phase == .playing, !isOnlineUpdatePending, !isSuspended, currentPlayer != nil, pendingWildDraw4Challenge == nil else { return }
         guard canLocalPlayerPlay(card) else { return }
         attemptPlay(card, playerIndex: currentPlayerIndex)
     }
@@ -334,10 +340,10 @@ final class GameViewModel: ObservableObject {
         guard let top = topCard else { return }
         guard let handIndex = players[playerIndex].hand.firstIndex(where: { $0.id == card.id }) else { return }
 
-        // AI (and any online seat) stays restricted to legal Wild Draw Fours; the local human
-        // may attempt an "illegal" one and let the victim challenge it instead of being blocked
-        // outright — see `PendingWildDraw4Challenge`.
-        let restrictWildDrawFour = (players[playerIndex].isAI || mode == .online) && enforceWildDrawFourRestriction
+        // Online seats stay restricted to legal Wild Draw Fours (challenges are not synced). In a
+        // local Official game any seat may play an "illegal" one, the human by choice and the AI
+        // as an occasional bluff, and the victim may challenge it; see `PendingWildDraw4Challenge`.
+        let restrictWildDrawFour = mode == .online && enforceWildDrawFourRestriction
 
         // Facing an active house-rule stack, only another +2/+4 may answer — its color
         // doesn't need to match, it just needs to be a Draw Two or Wild Draw Four.
@@ -361,7 +367,7 @@ final class GameViewModel: ObservableObject {
 
         drawnCardToPlayID = nil
         var playedCard = players[playerIndex].hand.remove(at: handIndex)
-        hapticPlay()
+        if playerIndex == localViewPlayerIndex { hapticPlay() }
         playCardSound()
 
         if playedCard.value.isWild {
@@ -568,7 +574,7 @@ final class GameViewModel: ObservableObject {
         }
         players[currentPlayerIndex].hand.sortForDisplay()
         players[currentPlayerIndex].hasCalledUno = false
-        hapticPlay()
+        if currentPlayerIndex == localViewPlayerIndex { hapticPlay() }
         playDrawSound()
         justDrawnCard = card
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
@@ -596,7 +602,7 @@ final class GameViewModel: ObservableObject {
         let amount = pendingDrawStack
         pendingDrawStack = 0
         forceDraw(count: amount, onPlayerIndex: currentPlayerIndex)
-        if !players[currentPlayerIndex].isAI { hapticError() }
+        if currentPlayerIndex == localViewPlayerIndex { hapticError() }
         showToast(String(format: L.t("game.stackDrawn"), amount))
         advanceTurn(steps: 1, from: currentPlayerIndex)
         afterTurnMutation()

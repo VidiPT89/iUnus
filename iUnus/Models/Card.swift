@@ -2,7 +2,7 @@ import Foundation
 
 struct Card: Identifiable, Equatable, Codable, Hashable {
     let id: UUID
-    var color: CardColor
+    let color: CardColor
     let value: CardValue
     /// Only set for wild cards once a player chooses a color; the base `color` stays `.wild`.
     var chosenColor: CardColor?

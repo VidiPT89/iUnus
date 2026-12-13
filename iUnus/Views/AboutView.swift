@@ -40,6 +40,10 @@ struct AboutView: View {
                             linkRow(icon: "hand.raised.fill", title: L.t("about.privacy"), value: "")
                         }
                     }
+                    Text(versionText)
+                        .font(.caption)
+                        .foregroundColor(.brandTextSecondary)
+                        .padding(.top, 4)
                     Text(L.t("about.trademark"))
                         .font(.caption2)
                         .foregroundColor(.brandTextSecondary)
@@ -58,6 +62,13 @@ struct AboutView: View {
                 }
             }
         }
+    }
+
+    private var versionText: String {
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? "1.0"
+        let build = info?["CFBundleVersion"] as? String ?? "1"
+        return String(format: L.t("about.version"), version, build)
     }
 
     private func linkRow(icon: String, title: String, value: String) -> some View {

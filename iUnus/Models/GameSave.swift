@@ -22,7 +22,6 @@ struct SavedGame: Codable {
              drawnCardToPlayID, phase, ruleSet, pendingUnoCatch, pendingWildDraw4Challenge,
              pendingWildHadMatchingColor, roundWinnerID, gameWinnerID, lastRoundPoints
     }
-
 }
 
 enum GameSaveStore {

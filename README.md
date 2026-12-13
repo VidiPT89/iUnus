@@ -14,8 +14,9 @@
 - ✅ Responsive table, explicit active color, accessible card buttons and legal-move markers
 - ✅ Smooth, native SwiftUI animations — card dealing, playing, and draw-pile motion
 - ✅ Haptic feedback on key moments (playing a card, invalid moves, UNUS calls, wins)
+- ✅ Wild Draw Four challenge with Current Rules: call out an illegal +4 (the bots sometimes bluff)
 - ✅ "UNUS!" last-card call: get caught before the next player acts, including by the AI (more forgiving on Easy)
-- ✅ Saved games preserve draw/color decisions, challenges, rule set and round results
+- ✅ Saved games preserve draw/color decisions, challenges, rule set and round results; starting over asks before replacing a saved game
 - ✅ Game Center turn-based matches, with visible save errors and retry
 - ✅ Game Center welcome banner on launch and access point on the main menu (opens the Games overlay)
 - ✅ Multi-round scoring up to 500 points, with round and game summary screens
@@ -57,7 +58,7 @@ PT-PT/English and Light/Dark/System mode at any time.
 
 ## 🧪 Testing
 
-Run the shared `iUnus` scheme in Xcode (`⌘R`) or run tests (`⌘U`, iOS 17+ simulator). The app deployment target remains iOS 16. Tests (26) cover draw/color decisions, challenges, scoring, save validation and compatibility, UNUS calls, turn cancellation, localization, and full rounds with 2/4/10 players. Layout tests attach compact/tablet captures to the test result.
+Run the shared `iUnus` scheme in Xcode (`⌘R`) or run tests (`⌘U`, iOS 17+ simulator). The app deployment target remains iOS 16. Tests (31) cover draw/color decisions, challenges and AI bluffs, scoring, save validation and compatibility, UNUS calls, turn cancellation, localization, and full rounds with 2/4/10 players. Layout tests attach compact/tablet captures to the test result.
 
 To verify compilation:
 

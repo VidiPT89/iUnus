@@ -24,6 +24,12 @@ extension GameViewModel {
         let work = DispatchWorkItem { [weak self] in
             guard let self, self.phase == .playing, !self.isSuspended, self.pendingWildDraw4Challenge == pending else { return }
             self.isAIThinking = false
+            // Answering the Wild Draw Four is the victim's turn, so this is its last chance to
+            // catch an offender who dropped to one card without calling UNO.
+            if let unoCatch = self.pendingUnoCatch, unoCatch.blockingPlayerIndex == pending.victimIndex,
+               AIStrategy.shouldCatchMissedUno(difficulty: self.aiDifficulty) {
+                self.catchFailureToCallUno()
+            }
             self.resolveWildDraw4Challenge(challenge: AIStrategy.shouldChallengeWildDraw4(difficulty: self.aiDifficulty))
         }
         turnWorkItem = work
@@ -38,6 +44,9 @@ extension GameViewModel {
     func resolveWildDraw4Challenge(challenge: Bool) {
         guard phase == .playing, !isSuspended, let pending = pendingWildDraw4Challenge else { return }
         pendingWildDraw4Challenge = nil
+        // The victim's answer is its turn: an UNO catch window waiting on it closes here, instead
+        // of staying open for a whole lap when the victim loses its turn.
+        closeUnoCatchWindowIfBlocking(pending.victimIndex)
 
         if !challenge {
             forceDraw(count: 4, onPlayerIndex: pending.victimIndex)

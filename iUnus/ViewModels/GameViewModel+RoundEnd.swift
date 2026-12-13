@@ -16,7 +16,7 @@ extension GameViewModel {
         if mode == .online {
             gameWinnerID = players[winnerIndex].id
             phase = .gameEnd
-            hapticSuccess()
+            if winnerIndex == localViewPlayerIndex { hapticSuccess() }
             onlineDelegate?.gameViewModelDidEndGame(self, winnerIndex: winnerIndex)
             return
         }
@@ -28,7 +28,7 @@ extension GameViewModel {
         lastRoundPoints = points
         players[winnerIndex].totalScore += points
         phase = .roundEnd
-        hapticSuccess()
+        if winnerIndex == localViewPlayerIndex { hapticSuccess() }
 
         if players[winnerIndex].totalScore >= Self.targetScore {
             gameWinnerID = players[winnerIndex].id
@@ -48,6 +48,7 @@ extension GameViewModel {
         guard phase == .roundEnd else { return }
         if gameWinnerID != nil {
             phase = .gameEnd
+            clearSavedGame()
         } else {
             startNewRound()
         }

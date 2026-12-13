@@ -12,6 +12,7 @@ struct MenuView: View {
     @State private var showAbout = false
     @State private var showRules = false
     @State private var showSignInAlert = false
+    @State private var confirmNewGame = false
 
     var body: some View {
         ZStack {
@@ -54,6 +55,9 @@ struct MenuView: View {
         .sheet(isPresented: $showSettings) { SettingsView() }
         .sheet(isPresented: $showAbout) { AboutView() }
         .sheet(isPresented: $showRules) { RulesView() }
+        .confirmationDialog(L.t("menu.newGame.confirmTitle"), isPresented: $confirmNewGame, titleVisibility: .visible) {
+            Button(L.t("menu.newGame.confirm"), role: .destructive) { startGame() }
+        }
         .onChange(of: anySheetPresented) { gameCenterManager.menuSheetIsPresented = $0 }
         .onDisappear { gameCenterManager.menuSheetIsPresented = false }
         .alert(L.t("menu.multiplayer.signInTitle"), isPresented: $showSignInAlert) {
@@ -64,7 +68,12 @@ struct MenuView: View {
     }
 
     private var anySheetPresented: Bool {
-        showSettings || showAbout || showRules || showSignInAlert
+        showSettings || showAbout || showRules || showSignInAlert || confirmNewGame
+    }
+
+    private func startGame() {
+        opponentCount = max(1, min(9, opponentCount))
+        viewModel.startNewGame(opponentCount: opponentCount)
     }
 
     private func openMultiplayer() {
@@ -188,8 +197,8 @@ struct MenuView: View {
             }
 
             Button {
-                opponentCount = max(1, min(9, opponentCount))
-                viewModel.startNewGame(opponentCount: opponentCount)
+                // Starting over replaces the saved game, so ask first instead of losing it silently.
+                if viewModel.hasSavedGame { confirmNewGame = true } else { startGame() }
             } label: {
                 Text(L.t("menu.startGame"))
                     .font(.headline.weight(.bold))

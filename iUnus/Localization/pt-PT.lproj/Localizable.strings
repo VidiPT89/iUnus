@@ -149,3 +149,8 @@
 "rules.online.body" = "As partidas online usam as regras atuais e terminam após uma ronda. O UNUS é anunciado automaticamente quando ficas com uma carta. Sair da mesa mantém a partida no Game Center.";
 "rules.house.title" = "Regras da casa";
 "rules.house.body" = "Nas regras Clássicas, as penalizações +2 e +4 acumulam, compras até sair uma carta jogável e a ronda continua até restar um jogador. Escolhe as regras nas Definições antes de iniciar uma partida nova.";
+"rules.challenge.title" = "Desafiar um Curinga Compra Quatro";
+"rules.challenge.body" = "Nas Regras Atuais, só podes jogar um Curinga Compra Quatro se não tiveres nenhuma carta da cor em jogo, e o jogador seguinte pode desafiar. Se a jogada era ilegal, quem a fez compra as quatro cartas. Se era legal, quem desafiou compra seis e perde a vez. Os bots às vezes fazem bluff, por isso desafiar pode compensar.";
+"menu.newGame.confirmTitle" = "Começar um jogo novo? O jogo guardado será perdido.";
+"menu.newGame.confirm" = "Iniciar Jogo Novo";
+"about.version" = "Versão %@ (%@)";

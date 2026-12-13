@@ -41,7 +41,9 @@ extension GameViewModel {
             .map { $0.element.hand.count }
             .min() ?? 99
 
-        if let chosen = AIStrategy.chooseCard(hand: hand, topCard: top, opponentLowestCardCount: opponentMin, difficulty: aiDifficulty, enforceWildDrawFourRestriction: enforceWildDrawFourRestriction) {
+        if let chosen = AIStrategy.chooseCard(hand: hand, topCard: top, opponentLowestCardCount: opponentMin, difficulty: aiDifficulty,
+                                                enforceWildDrawFourRestriction: enforceWildDrawFourRestriction,
+                                                allowWildDrawFourBluff: true) {
             attemptPlay(chosen, playerIndex: index)
         } else {
             drawForCurrentPlayer()

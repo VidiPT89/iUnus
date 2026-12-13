@@ -249,6 +249,80 @@ final class AuditRegressionTests: XCTestCase {
         XCTAssertTrue((50...350).contains(easyCatches), "easy catches: \(easyCatches)")
     }
 
+    func testFinishedGameIsNotOfferedForResume() throws {
+        let last = Card(color: .red, value: .number(4))
+        let game = try game(hand: [last], other: [.init(color: .blue, value: .number(3))], top: .init(color: .red, value: .number(1)))
+        game.players[0].totalScore = GameViewModel.targetScore
+        let previousStats = UserDefaults.standard.data(forKey: "app.matchStats")
+        defer { UserDefaults.standard.set(previousStats, forKey: "app.matchStats") }
+        game.humanPlay(last)
+        XCTAssertEqual(game.phase, .roundEnd)
+        XCTAssertNotNil(game.gameWinnerID)
+        game.continueAfterRound()
+        XCTAssertEqual(game.phase, .gameEnd)
+        XCTAssertFalse(game.hasSavedGame)
+        game.quitToMenu()
+        XCTAssertFalse(game.hasSavedGame)
+        XCTAssertNil(GameSaveStore.load())
+    }
+
+    func testAnsweringWildDrawFourClosesUnoWindowWaitingOnVictim() throws {
+        let wild = Card(color: .wild, value: .wildDrawFour)
+        let game = try game(hand: [wild, .init(color: .blue, value: .number(3))],
+                            other: [.init(color: .blue, value: .number(8))], top: .init(color: .red, value: .number(1)),
+                            draw: (1...6).map { .init(color: .yellow, value: .number($0)) })
+        game.humanPlay(wild)
+        game.chooseWildColor(.green)
+        XCTAssertEqual(game.pendingUnoCatch?.blockingPlayerIndex, 1)
+        game.resolveWildDraw4Challenge(challenge: false)
+        XCTAssertNil(game.pendingUnoCatch)
+        XCTAssertEqual(game.players[1].hand.count, 5)
+    }
+
+    func testVictimCanCatchMissedUnoBeforeAnsweringWildDrawFour() throws {
+        let wild = Card(color: .wild, value: .wildDrawFour)
+        let game = try game(hand: [wild, .init(color: .blue, value: .number(3))],
+                            other: [.init(color: .blue, value: .number(8))], top: .init(color: .red, value: .number(1)),
+                            draw: (1...6).map { .init(color: .yellow, value: .number($0)) })
+        game.humanPlay(wild)
+        game.chooseWildColor(.green)
+        game.catchFailureToCallUno()
+        XCTAssertEqual(game.players[0].hand.count, 3)
+        XCTAssertNotNil(game.pendingWildDraw4Challenge)
+    }
+
+    func testAIOnlyBluffsWildDrawFourWhenAllowed() {
+        let wild = Card(color: .wild, value: .wildDrawFour)
+        let hand = [wild, Card(color: .red, value: .number(3))]
+        let top = Card(color: .red, value: .number(1))
+        let strict = (0..<200).compactMap {
+            _ in AIStrategy.chooseCard(hand: hand, topCard: top, opponentLowestCardCount: 1, difficulty: .hard, enforceWildDrawFourRestriction: true)
+        }
+        XCTAssertFalse(strict.contains(wild))
+        let bluffing = (0..<200).compactMap {
+            _ in AIStrategy.chooseCard(hand: hand, topCard: top, opponentLowestCardCount: 1, difficulty: .hard,
+                                       enforceWildDrawFourRestriction: true, allowWildDrawFourBluff: true)
+        }
+        XCTAssertTrue(bluffing.contains(wild))
+        XCTAssertTrue(bluffing.contains { $0.id != wild.id })
+    }
+
+    func testAIBluffOpensChallengeThatPunishesIt() throws {
+        let wild = Card(color: .wild, value: .wildDrawFour)
+        let game = try game(hand: [wild, .init(color: .red, value: .number(3)), .init(color: .red, value: .number(4))],
+                            other: [.init(color: .blue, value: .number(8))], top: .init(color: .red, value: .number(1)),
+                            draw: (1...6).map { .init(color: .yellow, value: .number($0)) })
+        game.players[0].kind = .ai
+        game.attemptPlay(wild, playerIndex: 0)
+        game.turnWorkItem?.cancel()
+        let challenge = try XCTUnwrap(game.pendingWildDraw4Challenge)
+        XCTAssertTrue(challenge.hadMatchingColor)
+        game.resolveWildDraw4Challenge(challenge: true)
+        XCTAssertEqual(game.players[0].hand.count, 6)
+        XCTAssertEqual(game.players[1].hand.count, 1)
+        game.returnToMenu()
+    }
+
     func testStatsResetClearsEverything() {
         let store = MatchStatsStore.shared
         let previous = store.stats
